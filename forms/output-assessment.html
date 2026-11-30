@@ -9,15 +9,6 @@ description: "Official HRD Corp Output Assessment form for training feedback —
     <p data-i18n="hero_sub">
       Official HRD Corp Output Assessment form. Rate the training content, organiser, and trainer.
     </p>
-    <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:18px;">
-      <a href="https://g.page/r/CYH-I-KKKA56EBM/review"
-         class="button"
-         target="_blank"
-         rel="noopener noreferrer"
-         data-i18n="review_btn">
-        Leave a Google Review
-      </a>
-    </div>
   </section>
 
   <div class="content-wrapper">
@@ -91,9 +82,9 @@ description: "Official HRD Corp Output Assessment form for training feedback —
         </p>
         <div id="secPartB"></div>
 
-        <p style="color:#64748b; font-size:0.88em; margin:18px 0 10px; text-align:center;">
-  After you submit, you’ll also get a link to leave a short Google review.
-</p>
+        <p style="color:#64748b; font-size:0.88em; margin:18px 0 10px; text-align:center;" data-i18n="pre_submit_note">
+          After you submit, you can leave a short Google review (about 30 seconds).
+        </p>
 
         <button type="submit" id="submitBtn"
           style="width:100%; margin-top:24px; padding:15px; font-size:1em; background:#12425c; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600;">
@@ -107,6 +98,7 @@ description: "Official HRD Corp Output Assessment form for training feedback —
 <script>
 (function () {
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyiuZjB8wxRSivRrUmKC-4znAyhW3N5SSr2mF1my35_7U5nIyXuCxH6PlmSOFNGz-KMvA/exec";
+  const REVIEW_URL = "https://g.page/r/CYH-I-KKKA56EBM/review";
 
   const I18N = {
     en: {
@@ -125,7 +117,11 @@ description: "Official HRD Corp Output Assessment form for training feedback —
       sec_c: "C. Trainer / Speaker / Subject Matter Experts",
       part_b: "Part B — Before & after training",
       part_b_note: "Rate each item for before training and after training (1–5).",
+      pre_submit_note: "After you submit, you can leave a short Google review (about 30 seconds).",
       submit: "Submit assessment",
+      thanks_title: "Thank you",
+      thanks_body: "Your assessment has been submitted. If today’s session was useful, a short Google review takes about 30 seconds — one or two sentences is enough.",
+      review_cta: "Leave a Google Review",
       before: "Before",
       after: "After",
       a1: "The overall course content is relevant to my learning experience",
@@ -157,7 +153,11 @@ description: "Official HRD Corp Output Assessment form for training feedback —
       sec_c: "C. Trainer / Penceramah / Pakar Subjek",
       part_b: "Bahagian B — Sebelum & selepas latihan",
       part_b_note: "Berikan rating sebelum latihan dan selepas latihan (1–5).",
+      pre_submit_note: "Selepas dihantar, anda boleh tinggalkan ulasan Google ringkas (kira-kira 30 saat).",
       submit: "Hantar penilaian",
+      thanks_title: "Terima kasih",
+      thanks_body: "Penilaian anda telah dihantar. Jika sesi hari ini membantu, ulasan Google ringkas mengambil kira-kira 30 saat — satu atau dua ayat sudah memadai.",
+      review_cta: "Tinggalkan Ulasan Google",
       before: "Sebelum",
       after: "Selepas",
       a1: "Kandungan kursus secara keseluruhan adalah relevan dengan pengalaman pembelajaran saya",
@@ -281,7 +281,6 @@ description: "Official HRD Corp Output Assessment form for training feedback —
       }
     };
 
-    
     submitBtn.disabled = true;
     try {
       await fetch(SCRIPT_URL, {
@@ -291,35 +290,39 @@ description: "Official HRD Corp Output Assessment form for training feedback —
         body: JSON.stringify(payload)
       });
 
-      // Hide form, show thank-you + review CTA
+      // Hide form, show focused thank-you + review CTA only
       form.style.display = "none";
       const card = form.closest(".card");
       const thankYou = document.createElement("div");
+      thankYou.id = "oaThankYou";
       thankYou.style.textAlign = "center";
-      thankYou.style.padding = "24px 10px 10px";
+      thankYou.style.padding = "28px 12px 16px";
       thankYou.innerHTML = `
-        <h2 style="color:#12425c; margin:0 0 10px;">
-          ${lang === "bm" ? "Terima kasih" : "Thank you"}
+        <h2 style="color:#12425c; margin:0 0 12px; font-size:1.45em;">
+          ${t("thanks_title")}
         </h2>
-        <p style="color:#555; margin:0 0 22px; line-height:1.6;">
-          ${lang === "bm"
-            ? "Penilaian anda telah dihantar. Jika sesi hari ini membantu, sila tinggalkan ulasan Google ringkas untuk Circlex."
-            : "Your assessment has been submitted. If today’s session was useful, a short Google review helps Circlex a lot."}
+        <p style="color:#555; margin:0 auto 22px; line-height:1.65; max-width:520px;">
+          ${t("thanks_body")}
         </p>
-        <a href="https://g.page/r/CYH-I-KKKA56EBM/review"
+        <a href="${REVIEW_URL}"
            class="button"
            target="_blank"
            rel="noopener noreferrer"
-           style="display:inline-block; margin-bottom:14px;">
-          ${lang === "bm" ? "Tinggalkan Ulasan Google" : "Leave a Google Review"}
+           style="display:inline-block; padding:14px 28px; font-size:1.02em; font-weight:700; margin-bottom:8px;">
+          ${t("review_cta")}
         </a>
-
+        <p style="color:#94a3b8; font-size:0.82em; margin:12px 0 0;">
+          ${lang === "bm" ? "Satu atau dua ayat sudah memadai." : "One or two sentences is enough."}
+        </p>
       `;
       card.appendChild(thankYou);
+      thankYou.scrollIntoView({ behavior: "smooth", block: "start" });
 
     } catch (err) {
       console.error(err);
-      alert("Submission failed. Please check your connection and try again.");
+      alert(lang === "bm"
+        ? "Penghantaran gagal. Sila semak sambungan dan cuba lagi."
+        : "Submission failed. Please check your connection and try again.");
     } finally {
       submitBtn.disabled = false;
     }
